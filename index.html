@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  ALLFORSOCIAL — version SITE DESKTOP (ordinateur)
+  ------------------------------------------------------------
+  Différence avec la version "téléphone" : au lieu d'un cadre
+  étroit qui simule un écran de mobile, on utilise la disposition
+  classique d'une appli web sur ordinateur :
+      un menu latéral (sidebar) à gauche + le contenu à droite.
+
+  Le sidebar est REMPLI PAR app.js (pas écrit à la main ici),
+  pour éviter de dupliquer 3 fois la même liste de liens.
+  ============================================================
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agence Liaison — Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ======= CONNEXION / INSCRIPTION — vrai compte, avant d'entrer dans l'app ======= -->
+  <div id="authOverlay" class="landing">
+    <div class="landing__deco landing__deco--1"></div>
+    <div class="landing__deco landing__deco--2"></div>
+    <div class="landing__inner" style="max-width:400px">
+      <img src="images/logo-agence-liaison.png" alt="Agence Liaison" class="landing__logo-img" />
+      <p class="landing__tagline">Envoyer, livrer, recevoir — un compte pour chaque rôle.</p>
+
+      <!-- Onglets bien visibles pour choisir entre connexion et inscription -->
+      <div class="auth-tabs">
+        <button id="ongletConnexion" class="auth-tab is-active">Se connecter</button>
+        <button id="ongletInscription" class="auth-tab">Créer un compte</button>
+      </div>
+
+      <div class="panel landing__panel">
+        <p id="authInstruction" class="hint" style="margin-top:0; color:rgba(255,255,255,0.55)">
+          Entre ton numéro de téléphone et ton mot de passe pour accéder à ton compte.
+        </p>
+
+        <div id="blocNomInscription" style="display:none">
+          <label class="micro-label" style="color:rgba(255,255,255,0.6)">Nom complet</label>
+          <input id="authNom" type="text" class="full-input" placeholder="Ex : Aïcha K." />
+        </div>
+
+        <label class="micro-label" style="color:rgba(255,255,255,0.6)">Numéro de téléphone</label>
+        <input id="authTelephone" type="text" class="full-input" placeholder="Ex : 074 12 34 56" />
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px; color:rgba(255,255,255,0.4)" id="authHintTelephone">
+          C'est ton identifiant pour te reconnecter — garde-le en tête.
+        </p>
+
+        <label class="micro-label" style="color:rgba(255,255,255,0.6)">Mot de passe</label>
+        <input id="authMotDePasse" type="password" class="full-input" placeholder="6 caractères minimum" />
+
+        <div id="blocRoleInscription" style="display:none; margin-top:16px">
+          <label class="micro-label" style="color:rgba(255,255,255,0.6)">Je m'inscris en tant que</label>
+          <div class="role-triple" id="authRoleGroup">
+            <button class="option-btn is-active" data-value="expediteur">📦<br />Expéditeur</button>
+            <button class="option-btn" data-value="livreur">🏍️<br />Livreur</button>
+            <button class="option-btn" data-value="destinataire" id="authRoleDestinataire">🔐<br />Destinataire</button>
+          </div>
+          <p class="hint" style="color:rgba(255,255,255,0.4); margin-top:8px; margin-bottom:0">
+            Ce choix est définitif pour ce compte — crée un autre compte si tu veux tester un autre rôle.
+          </p>
+        </div>
+
+        <!-- Visible uniquement si "Livreur" est sélectionné ci-dessus -->
+        <div id="blocProfilLivreur" style="display:none; margin-top:16px">
+          <label class="micro-label" style="color:rgba(255,255,255,0.6)">Votre véhicule</label>
+          <div class="role-triple" id="authVehiculeGroup">
+            <button class="option-btn is-active" data-value="moto">🏍️<br />Moto</button>
+            <button class="option-btn" data-value="voiture">🚗<br />Voiture</button>
+            <button class="option-btn" data-value="pied">🚶<br />À pied</button>
+          </div>
+
+          <div id="blocPlaqueLivreur" style="margin-top:14px">
+            <label class="micro-label" style="color:rgba(255,255,255,0.6)">Plaque d'immatriculation</label>
+            <input id="authPlaque" type="text" class="full-input" placeholder="Ex : AB-217-GA" />
+          </div>
+
+          <label class="micro-label" style="color:rgba(255,255,255,0.6)">Zone d'activité — province / ville</label>
+          <div class="loc-row" style="grid-template-columns:1fr 1fr; margin-bottom:10px">
+            <select id="authProvinceLivreur" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); color:white">
+              <option>Estuaire</option><option>Ogooué-Maritime</option><option>Haut-Ogooué</option>
+            </select>
+            <input id="authVilleLivreur" type="text" value="Libreville" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); color:white" />
+          </div>
+
+          <label class="micro-label" style="color:rgba(255,255,255,0.6)">Quartier</label>
+          <input id="authQuartierLivreur" type="text" placeholder="Ex : Mbaya" class="full-input" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); color:white; margin-bottom:14px" />
+
+          <p class="hint" style="color:rgba(255,255,255,0.4); margin-top:-6px">
+            Un administrateur devra valider ton profil avant que tu puisses recevoir des missions.
+          </p>
+        </div>
+
+        <p id="authErreur" class="hint" style="color:#ff8a80; display:none; margin-top:12px"></p>
+
+        <button id="btnAuthSubmit" class="btn-full btn-full--ocean" style="margin-top:18px">Se connecter</button>
+      </div>
+
+      <p class="landing__footer" style="margin-top:16px" id="landingFooterTexte">
+        Pas encore de compte ? Clique sur "Créer un compte" ci-dessus.
+      </p>
+    </div>
+  </div>
+
+  <div class="app-shell" style="display:none" id="appShell">
+
+    <!-- ======= MENU LATÉRAL ======= -->
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <img src="images/logo-agence-liaison.png" alt="Agence Liaison" class="sidebar__logo-img" />
+        <p class="sidebar__logo">AGENCE <span>LIAISON</span></p>
+      </div>
+
+      <div id="compteConnecteInfo" class="hint" style="color:rgba(255,255,255,0.6); margin-bottom:14px"></div>
+
+      <div class="sidebar__roles">
+        <button class="role-btn is-active" data-persona="expediteur">📦 Expéditeur</button>
+        <button class="role-btn" data-persona="livreur">🏍️ Livreur</button>
+        <button class="role-btn" data-persona="destinataire">🔐 Destinataire</button>
+        <button class="role-btn" data-persona="admin" style="display:none">🛡️ Admin</button>
+      </div>
+
+      <!-- Rempli dynamiquement par app.js selon le rôle actif -->
+      <nav class="sidebar__nav" id="sideNav"></nav>
+
+      <button id="btnDeconnexion" class="side-link" style="text-align:left; margin-top:8px">🚪 Se déconnecter</button>
+      <div class="sidebar__footer">Agence Liaison — une application ALLFORSOCIAL</div>
+    </aside>
+
+    <!-- ======= CONTENU PRINCIPAL ======= -->
+    <main class="content">
+
+      <!-- ============================================================
+           PERSONA 1 — EXPÉDITEUR
+      ============================================================= -->
+
+      <section class="screen is-active" data-persona="expediteur" data-screen="accueil">
+        <div class="page-grid">
+          <div class="hero-block">
+            <p class="hero-block__eyebrow">Bonjour Aïcha</p>
+            <h1>Où envoie-t-on votre colis&nbsp;?</h1>
+            <button class="card-btn card-btn--gold" data-goto="expediteur:creation">
+              <span><b>Nouvelle course</b><br /><small>Créer une livraison</small></span>
+              <span class="card-btn__icon">➜</span>
+            </button>
+          </div>
+
+          <div class="col-side">
+            <button class="list-card" data-goto="expediteur:livreurs">
+              <span>🏍️</span>
+              <span class="list-card__text"><b>Livreurs proches</b><br /><small>12 disponibles</small></span>
+              <span>›</span>
+            </button>
+
+            <h3 class="block-title">Courses récentes</h3>
+            <!-- Ce conteneur est vide au départ : app.js va le remplir avec
+                 les vraies lignes récupérées depuis Supabase -->
+            <div id="coursesRecentes">
+              <p class="hint">Chargement…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="creation">
+        <h2>Nouvelle livraison</h2>
+        <div class="page-grid">
+          <div class="panel">
+            <label class="micro-label">Récupération — province / ville / quartier</label>
+            <div class="loc-row">
+              <select id="depProvince"><option>Estuaire</option><option>Ogooué-Maritime</option><option>Haut-Ogooué</option></select>
+              <input id="depVille" type="text" value="Libreville" />
+              <input id="depQuartier" type="text" placeholder="Quartier" value="Mbaya" />
+            </div>
+
+            <label class="micro-label" style="margin-top:18px">Destination — province / ville / quartier</label>
+            <div class="loc-row">
+              <select id="arrProvince"><option>Estuaire</option><option>Ogooué-Maritime</option><option>Haut-Ogooué</option></select>
+              <input id="arrVille" type="text" value="Libreville" />
+              <input id="arrQuartier" type="text" placeholder="Quartier" value="Louis" />
+            </div>
+
+            <label class="micro-label" style="margin-top:18px">Type de colis</label>
+            <div class="chip-row" id="typeColisGroup">
+              <button class="chip is-active" data-value="Alimentation">Alimentation</button>
+              <button class="chip" data-value="Vêtements">Vêtements</button>
+              <button class="chip" data-value="Électronique">Électronique</button>
+              <button class="chip" data-value="Autre">Autre</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <label class="micro-label">Description</label>
+            <textarea id="descriptionColis" class="full-input" rows="3" placeholder="Ex : Panier repas, 2 boîtes"></textarea>
+
+            <label class="micro-label" style="margin-top:18px">Nom du destinataire</label>
+            <input id="destinataireNom" type="text" class="full-input" placeholder="Ex : Nadège E." style="margin-bottom:0" />
+
+            <label class="micro-label" style="margin-top:18px">Téléphone du destinataire</label>
+            <input id="destinataireTelephone" type="text" class="full-input" placeholder="Ex : 074 12 34 56" style="margin-bottom:0" />
+
+            <label class="micro-label" style="margin-top:18px">Urgence</label>
+            <div class="two-col" id="urgenceGroup">
+              <button class="option-btn is-active" data-value="Standard">Standard</button>
+              <button class="option-btn" data-value="Express">⚡ Express</button>
+            </div>
+
+            <label class="micro-label" style="margin-top:18px">Votre proposition de prix (FCFA)</label>
+            <input id="prixPropose" type="number" min="500" step="100" value="1500" class="full-input" style="margin-bottom:4px" />
+            <p class="hint" style="margin-top:0">Le livreur pourra accepter ou refuser ce montant.</p>
+
+            <p id="creationErreur" class="hint" style="color:#D6483F; display:none"></p>
+            <button id="btnCalculerTarif" class="btn-full btn-full--forest">Proposer ce prix →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="tarif">
+        <h2>Votre proposition</h2>
+        <div class="page-grid">
+          <div class="price-hero">
+            <p>Prix que vous proposez</p>
+            <p class="price-hero__amount" id="tarifAffiche">1 500 F</p>
+            <p class="price-hero__sub">Ce montant sera soumis au livreur que vous choisirez</p>
+          </div>
+          <div class="panel">
+            <p class="hint" style="margin-top:0">
+              Il n'y a pas de calcul automatique : c'est vous qui fixez le prix selon la distance et le type de colis. Le livreur peut accepter ou refuser votre proposition.
+            </p>
+            <button class="btn-full btn-full--gold" data-goto="expediteur:paiement" id="btnAllerPaiement">Confirmer et payer →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="paiement">
+        <h2>Paiement de la course</h2>
+        <div class="page-grid">
+          <div class="price-hero">
+            <p>Montant à payer</p>
+            <p class="price-hero__amount" id="paiementAffiche">1 500 F</p>
+          </div>
+          <div class="panel">
+            <label class="micro-label">Mode de paiement</label>
+            <button class="method-btn is-active" data-provider="AIRTEL_GAB">🟠 Airtel Money</button>
+            <button class="method-btn" disabled title="Bientôt disponible au Gabon">🔵 Moov Money</button>
+
+            <label class="micro-label" style="margin-top:14px">Numéro Airtel Money à débiter</label>
+            <input id="telephonePaiement" type="text" class="full-input" placeholder="Ex : 24174345678" value="24174345678" />
+            <p class="hint" style="margin-top:0">En sandbox, utilise <b>24174345678</b> pour un paiement qui réussit.</p>
+
+            <p class="badge-line">🛡️ Encaissement sécurisé propulsé par <b>pawaPay</b></p>
+            <p id="paiementErreur" class="hint" style="color:#D6483F; display:none"></p>
+            <p id="paiementStatut" class="hint" style="color:#0F3D2E; display:none"></p>
+            <button class="btn-full btn-full--forest" id="btnPayerFinal">Payer 1 500 F →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="livreurs">
+        <h2>Livreurs à proximité</h2>
+        <p class="hint">Livraison depuis : <b id="zoneDepartAffiche">Mbaya, Libreville (Estuaire)</b></p>
+        <!-- Rempli dynamiquement par app.js avec les vrais livreurs de Supabase -->
+        <div class="cards-grid" id="listeLivreurs">
+          <p class="hint">Chargement…</p>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="attente">
+        <div class="center-block">
+          <div class="pulse-dot">👤</div>
+          <h2>En attente de <span id="livreurChoisiNom">ce livreur</span></h2>
+          <p class="hint" id="attenteStatutTexte">Il doit accepter la mission depuis son propre compte.</p>
+          <p id="attenteErreur" class="hint" style="color:#D6483F; display:none"></p>
+          <button id="btnVerifierStatut" class="btn-full btn-full--forest">Vérifier si le livreur a répondu</button>
+          <button class="btn-full btn-full--outline" data-goto="expediteur:livreurs">Choisir un autre livreur</button>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="expediteur" data-screen="suivi">
+        <h2>Suivi de la course</h2>
+        <div class="page-grid">
+          <div>
+            <div class="map-block">🗺️</div>
+            <div class="courier-card">
+              <div class="courier-card__top">
+                <span class="avatar">🏍️</span>
+                <div class="courier-card__text"><b>Steeve M. · Moto AB-217</b><br /><small>★ 4.9 · 312 courses</small></div>
+                <span>📞</span>
+              </div>
+            </div>
+          </div>
+          <ol class="status-steps">
+            <li class="is-done">En attente</li>
+            <li class="is-done">Acceptée</li>
+            <li class="is-active">En route récupération</li>
+            <li>Colis récupéré</li>
+            <li>En livraison</li>
+            <li>Livrée</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           PERSONA 2 — LIVREUR
+      ============================================================= -->
+
+      <section class="screen" data-persona="livreur" data-screen="dashboard">
+        <div class="page-grid">
+          <div class="hero-block hero-block--dark">
+            <div class="top-row"><b id="livreurNomAffiche">—</b><span class="pill pill--online">● En ligne</span></div>
+            <p class="hero-block__eyebrow" style="margin-top:18px">Gains du jour</p>
+            <p class="price-hero__amount price-hero__amount--white">14 600 F</p>
+            <p class="hero-block__sub">9 courses · Commission 5 400 F</p>
+          </div>
+          <div>
+            <div class="three-col">
+              <div class="stat-box"><b id="statNote">—</b><small>Note</small></div>
+              <div class="stat-box"><b id="statReussite">—</b><small>Réussite</small></div>
+              <div class="stat-box"><b id="statCourses">—</b><small>Courses</small></div>
+            </div>
+            <h3 class="block-title">Vos missions en attente</h3>
+            <!-- Rempli dynamiquement par app.js : les vraies courses où CE livreur a été choisi -->
+            <div id="missionsLivreurListe">
+              <p class="hint">Chargement…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="livreur" data-screen="mission">
+        <h2>Nouvelle mission <span class="tag-express" id="missionTagExpress" style="display:none">EXPRESS</span></h2>
+        <p class="hint" id="missionHintExpress" style="color:#D6483F; display:none">⏱ Le client attend une livraison rapide.</p>
+        <div class="page-grid">
+          <div class="dark-block">
+            <p class="hero-block__eyebrow">Votre gain net si vous acceptez</p>
+            <p class="price-hero__amount price-hero__amount--white" id="missionGainNet">—</p>
+            <p class="hero-block__sub" id="missionDetailPrix">—</p>
+          </div>
+          <div class="panel">
+            <p id="missionZoneDepart">🟡 —</p>
+            <p id="missionZoneArrivee">🔵 —</p>
+            <p class="hint" id="missionDetailColis">—</p>
+            <p id="missionErreur" class="hint" style="color:#D6483F; display:none"></p>
+            <div class="two-col">
+              <button id="btnRefuserMission" class="option-btn">Refuser</button>
+              <button id="btnAccepterMission" class="option-btn option-btn--forest">Accepter</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="livreur" data-screen="navigation">
+        <h2>En route vers récupération</h2>
+        <span class="tag-express" style="margin-bottom:12px; display:inline-block">EXPRESS</span>
+        <div class="page-grid">
+          <div class="map-block">🗺️ 4 min · 1.1 km</div>
+          <div class="panel">
+            <p class="micro-label">Prochain arrêt</p>
+            <p><b>Mbaya, en face Sogafric</b></p>
+            <button id="btnColisRecupere" class="btn-full btn-full--forest">Colis récupéré, confirmer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="livreur" data-screen="otp">
+        <div class="center-block">
+          <h2>🛡️ Demandez le code au destinataire</h2>
+          <p class="hint">Le code à 4 chiffres clôture la mission</p>
+          <input id="otpSaisi" type="text" maxlength="4" placeholder="••••" class="full-input" style="text-align:center; font-size:24px; letter-spacing:0.4em; max-width:200px; margin:0 auto" />
+          <p id="otpErreur" class="hint" style="color:#D6483F; display:none; margin-top:10px"></p>
+          <p class="hint" style="margin-top:12px">💰 Votre gain n'est versé qu'après validation du code.</p>
+          <button id="btnValiderOtp" class="btn-full btn-full--red">Valider le code</button>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="livreur" data-screen="credite">
+        <div class="center-block">
+          <div class="check-circle">✓</div>
+          <h2>Livraison confirmée</h2>
+          <p class="hint">Le gain est maintenant disponible dans votre portefeuille</p>
+          <div class="dark-block" style="text-align:left; max-width:360px; margin:16px auto">
+            <div class="row row--white"><span>Payé par le client</span><span class="mono" id="crediteClient">1 500 F</span></div>
+            <div class="row row--white"><span>Commission plateforme (30%)</span><span class="mono" id="crediteCommission">− 450 F</span></div>
+            <div class="row row--white row--total-gold"><span>Crédité sur votre compte</span><span class="mono" id="crediteNet">1 050 F</span></div>
+          </div>
+          <p class="badge-line">🛡️ Reversement automatique via <b>pawaPay</b></p>
+          <button class="btn-full btn-full--forest" data-goto="livreur:dashboard">Retour au tableau de bord</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           PERSONA 3 — DESTINATAIRE
+      ============================================================= -->
+
+      <section class="screen" data-persona="destinataire" data-screen="login">
+        <div class="page-grid">
+          <div class="hero-block hero-block--ocean">
+            <span class="badge-pill">Étape 1 / 2</span>
+            <h1 style="margin-top:14px">Un colis vous attend</h1>
+            <p class="hero-block__sub">Entrez le numéro communiqué par l'expéditeur.</p>
+          </div>
+          <div class="panel">
+            <label class="micro-label">Numéro de téléphone</label>
+            <input id="telephoneDestinataire" type="text" class="full-input" placeholder="074 12 34 56" />
+            <p id="loginErreur" class="hint" style="color:#D6483F; display:none"></p>
+            <button id="btnEnvoyerCodeDestinataire" class="btn-full btn-full--ocean">Recevoir un code de vérification →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="destinataire" data-screen="verify">
+        <div class="page-grid">
+          <div class="hero-block hero-block--ocean">
+            <span class="badge-pill">Étape 2 / 2</span>
+            <h1 style="margin-top:14px; font-size:22px">Vérification du numéro</h1>
+            <p class="hero-block__sub">Code envoyé par SMS au <span id="verifyTelAffiche">—</span></p>
+          </div>
+          <div class="panel center-block">
+            <div class="otp-boxes"><span>•</span><span>•</span><span>•</span><span>•</span></div>
+            <p class="badge-line">🛡️ Empêche qu'une autre personne accède à vos données.</p>
+            <p id="verifyErreur" class="hint" style="color:#D6483F; display:none"></p>
+            <button id="btnVerifierDestinataire" class="btn-full btn-full--ocean">Vérifier</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="destinataire" data-screen="notif">
+        <span class="pill pill--ocean">🔔 Colis en route</span>
+        <h1>Un colis vous est envoyé</h1>
+        <p class="hint" id="notifDetail">—</p>
+        <p class="hint ok">✓ Numéro vérifié</p>
+        <button class="btn-full btn-full--ocean" data-goto="destinataire:suivi" style="max-width:320px">Suivre la livraison</button>
+      </section>
+
+      <section class="screen" data-persona="destinataire" data-screen="suivi">
+        <h2>Livraison en cours</h2>
+        <div class="page-grid">
+          <div class="map-block">🗺️</div>
+          <div>
+            <div class="courier-card">
+              <div class="courier-card__top">
+                <span class="avatar">🏍️</span>
+                <div class="courier-card__text" id="suiviLivreurInfo"><b>Livreur non encore accepté</b><br /><small>—</small></div>
+                <span>📞</span>
+              </div>
+            </div>
+            <button class="btn-full btn-full--outline" data-goto="destinataire:otp">Voir mon code de confirmation</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="destinataire" data-screen="otp">
+        <div class="center-block">
+          <h2>Code de réception</h2>
+          <div class="otp-display" id="destinataireCodeAffiche">— — — —</div>
+          <p class="hint">🛡️ Ne le partagez qu'en personne, à la remise du colis</p>
+          <button class="btn-full btn-full--ocean" data-goto="destinataire:notation">Simuler la réception</button>
+        </div>
+      </section>
+
+      <section class="screen" data-persona="destinataire" data-screen="notation">
+        <div class="center-block">
+          <div class="check-circle">✓</div>
+          <h2>Colis bien reçu</h2>
+          <p class="hint" id="notationHint">Notez la prestation du livreur</p>
+          <div class="stars stars--clic" id="etoilesGroup">
+            <span data-note="1">★</span><span data-note="2">★</span><span data-note="3">★</span><span data-note="4">★</span><span data-note="5">★</span>
+          </div>
+          <textarea id="commentaireAvis" class="full-input" rows="2" placeholder="Un commentaire (optionnel)" style="margin-top:12px"></textarea>
+          <p id="notationErreur" class="hint" style="color:#D6483F; display:none"></p>
+          <button id="btnEnvoyerNote" class="btn-full btn-full--forest">Envoyer la note</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ADMIN — validation des comptes livreurs
+           Ce rôle n'est jamais choisissable à l'inscription publique,
+           il est assigné uniquement à la main dans Supabase.
+      ============================================================= -->
+      <section class="screen" data-persona="admin" data-screen="validation">
+        <h2>Livreurs en attente de validation</h2>
+        <p class="hint">Vérifie les informations avant de valider — c'est ce qui leur permet de recevoir des missions.</p>
+        <!-- Rempli dynamiquement par app.js -->
+        <div id="listeLivreursEnAttente">
+          <p class="hint">Chargement…</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Librairie officielle Supabase, chargée depuis un CDN (pas besoin de l'installer) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Nos identifiants de connexion à la base (URL + clé anon) -->
+  <script src="supabaseClient.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
